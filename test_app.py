@@ -21,6 +21,21 @@ def test_create_order(client):
     assert response.json["total_cents"] == 5000
 
 
+def test_create_order_rejects_stale_cached_price_without_creating_order(client):
+    response = client.post(
+        "/orders",
+        json={"items": [{"sku": "WIDGET-A", "quantity": 2, "unit_price_cents": 1}]},
+    )
+
+    assert response.status_code == 409
+    assert response.json == {
+        "error": "Price mismatch",
+        "sku": "WIDGET-A",
+        "unit_price_cents": 2500,
+    }
+    assert ORDERS == {}
+
+
 def test_get_order(client):
     created = client.post(
         "/orders", json={"items": [{"sku": "DESK-LAMP", "quantity": 1}]}

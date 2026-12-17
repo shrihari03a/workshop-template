@@ -32,6 +32,21 @@ def create_order():
             return jsonify({"error": "Product not found"}), 404
 
         unit_price = CATALOG[sku]
+        if (
+            "unit_price_cents" in item
+            and item["unit_price_cents"] != unit_price
+        ):
+            return (
+                jsonify(
+                    {
+                        "error": "Price mismatch",
+                        "sku": sku,
+                        "unit_price_cents": unit_price,
+                    }
+                ),
+                409,
+            )
+
         quantity = item["quantity"]
         line_items.append(
             {
